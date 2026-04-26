@@ -1,0 +1,18 @@
+database:
+  url: "postgresql://localhost/analytics"
+  password: "shouldbemasked"
+  pool_size: 5
+
+features:
+  include_hour: true
+  include_weekday: true
+  include_session: false
+
+api:
+  endpoint: "https://api.example.com/v1"
+  api_key: "secret_should_mask"
+  timeout_seconds: 30
+
+logging:
+  level: "INFO"
+  output: "logs/pipeline.log"

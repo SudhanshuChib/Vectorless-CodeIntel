@@ -1,0 +1,104 @@
+# Default configuration for codeintel.
+# Override via --config <path> on the CLI.
+
+project:
+  name: null  # auto-derived from folder if null
+  language_preference: null  # null = auto-detect; or "python", "r", "mixed"
+
+scanner:
+  # gitignore-style patterns. Files matching these are skipped entirely.
+  ignore_patterns:
+    - ".git/"
+    - ".hg/"
+    - ".svn/"
+    - "__pycache__/"
+    - "*.pyc"
+    - ".venv/"
+    - "venv/"
+    - "env/"
+    - ".env/"
+    - "node_modules/"
+    - ".ipynb_checkpoints/"
+    - ".pytest_cache/"
+    - ".mypy_cache/"
+    - ".ruff_cache/"
+    - "build/"
+    - "dist/"
+    - "*.egg-info/"
+    - ".tox/"
+    - ".coverage"
+    - "htmlcov/"
+    - ".DS_Store"
+    - "Thumbs.db"
+    - "*.Rproj.user/"
+    - ".Rhistory"
+    - ".RData"
+    - "renv/library/"
+    - "packrat/lib*/"
+  # Hard cap on file size to parse; larger files are recorded but skipped.
+  max_file_bytes: 5242880  # 5 MiB
+
+parsers:
+  python:
+    # When ast fails, fall back to tree-sitter-python for partial extraction.
+    use_treesitter_fallback: true
+    # Capture top-level module-scope assignments as "constants".
+    capture_module_constants: true
+    # Maximum nesting depth for nested function extraction.
+    max_nesting_depth: 5
+  r:
+    # tree-sitter-r is the only path; no R installation needed.
+    extract_pipe_chains: true
+  notebook:
+    include_outputs: false  # outputs can leak data; off by default
+  sql:
+    # sqlglot dialect inference; "auto" tries common dialects.
+    dialect: "auto"
+  config:
+    # Mask values whose KEY matches any of these (case-insensitive substring).
+    sensitive_key_patterns:
+      - "password"
+      - "passwd"
+      - "secret"
+      - "token"
+      - "api_key"
+      - "apikey"
+      - "private_key"
+      - "access_key"
+      - "credential"
+      - "auth"
+
+extraction:
+  # How aggressive cross-file call resolution should be.
+  # "strict" = only resolve when import can be matched; "lenient" = name match by basename
+  call_resolution_mode: "strict"
+
+storage:
+  # "hybrid" stores snippets for components but only refs for files.
+  source_storage_mode: "hybrid"
+  # Maximum lines per snippet; longer bodies are truncated with a marker.
+  max_snippet_lines: 200
+
+llm:
+  # "openai", "anthropic", "ollama", or "none" (rule-based summaries only).
+  provider: "ollama"
+  enabled: false  # safer default; set true or use --llm on CLI
+  # Provider-specific. API keys come from env vars, never config.
+  openai:
+    model: "gpt-4o-mini"
+    env_key: "OPENAI_API_KEY"
+  anthropic:
+    model: "claude-3-5-haiku-latest"
+    env_key: "ANTHROPIC_API_KEY"
+  ollama:
+    model: "qwen2.5-coder"
+    host: "http://localhost:11434"
+  # Generation params shared across providers.
+  temperature: 0.1
+  max_output_tokens: 800
+
+output:
+  # Path for the JSON knowledge layer.
+  json_path: "code_intelligence.json"
+  # Pretty-print the JSON.
+  indent: 2

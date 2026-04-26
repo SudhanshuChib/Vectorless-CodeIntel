@@ -1,0 +1,76 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "codeintel"
+version = "0.1.0"
+description = "Vectorless RAG for R/Python codebase understanding and visualization"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+authors = [{ name = "Code Intelligence Team" }]
+
+dependencies = [
+    # Schema & validation
+    "pydantic>=2.6,<3.0",
+    # CLI
+    "typer>=0.12",
+    "rich>=13.7",
+    # Parsers
+    "tree-sitter>=0.21,<0.22",
+    "tree-sitter-languages>=1.10",   # bundles python, r, and others
+    "nbformat>=5.9",
+    # SQL
+    "sqlglot>=23.0",
+    # Config
+    "PyYAML>=6.0",
+    "python-dotenv>=1.0",
+    # tomllib is stdlib in 3.11+, fallback for 3.10:
+    "tomli>=2.0; python_version < '3.11'",
+    # Visualization
+    "pyvis>=0.3.2",
+    # UI
+    "streamlit>=1.32",
+    # Misc
+    "pathspec>=0.12",  # gitignore-style matching
+]
+
+[project.optional-dependencies]
+llm-openai = ["openai>=1.30"]
+llm-anthropic = ["anthropic>=0.30"]
+llm-ollama = ["ollama>=0.2"]
+all-llm = ["openai>=1.30", "anthropic>=0.30", "ollama>=0.2"]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+    "ruff>=0.4",
+    "mypy>=1.10",
+]
+
+[project.scripts]
+codeintel = "codeintel.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+codeintel = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]  # handled by formatter
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+ignore_missing_imports = true

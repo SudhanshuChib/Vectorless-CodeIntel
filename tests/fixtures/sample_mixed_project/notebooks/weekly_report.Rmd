@@ -1,0 +1,26 @@
+---
+title: "Weekly Report"
+output: html_document
+---
+
+# Weekly Activity Report
+
+This report summarizes weekly user activity.
+
+```{r setup, include=FALSE}
+library(dplyr)
+library(ggplot2)
+```
+
+## Data Loading
+
+```{r load-data}
+events <- read.csv("../data/cleaned.csv")
+summary(events)
+```
+
+## Plot
+
+```{r plot}
+ggplot(events, aes(x = ts, y = event_count)) + geom_line()
+```
